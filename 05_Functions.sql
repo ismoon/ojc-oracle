@@ -223,26 +223,26 @@ SELECT emp_name AS "직원명",
 FROM employee;
 
 -- 2. TO_NUMBER
-SELECT to_number('0123456789');
+SELECT TO_NUMBER('0123456789');
 
 SELECT '123' + '456';
 SELECT '1,000,000' + '500,000';
-SELECT to_number('1,000,000', '9,999,999') + to_number('500,000', '999,999');
+SELECT TO_NUMBER('1,000,000', '9,999,999') + TO_NUMBER('500,000', '999,999');
 
 -- 3. TO_DATE
 -- 숫자 -> 날짜
-SELECT to_date(20261201);
-SELECT to_date(20261201163345);
+SELECT TO_DATE(20261201);
+SELECT TO_DATE(20261201163345);
 
 ALTER SESSION SET nls_date_format = 'YYYY-MM-DD HH24:MI:SS';
 ALTER SESSION SET nls_date_format = 'RR/MM/DD';
 
-SELECT to_date(20261201163345, 'YYYYMMDDHH24MISS');
+SELECT TO_DATE(20261201163345, 'YYYYMMDDHH24MISS');
 
 -- 문자 -> 날짜
-SELECT to_date('20261201');
-SELECT to_date('20261201 163945', 'YYYYMMDD HH24MISS');
-SELECT to_date('20261201163945', 'YYYYMMDDHH24MISS');
+SELECT TO_DATE('20261201');
+SELECT TO_DATE('20261201 163945', 'YYYYMMDD HH24MISS');
+SELECT TO_DATE('20261201163945', 'YYYYMMDDHH24MISS');
 
 -- employee 테이블에서 1998년 1월 1일 이후에 입사한 사원의 사번, 이름, 입사일 조회
 SELECT emp_id,
@@ -283,7 +283,15 @@ ORDER BY "성별";
 -- 직급 코드가 J6인 사원은 급여를 15% 인상
 -- 직급 코드가 J5인 사원은 급여를 20% 인상
 -- 그 외의 직급의 사원은 급여를 5%만 인상
-
+SELECT emp_name AS "직원명", 
+       job_code AS "직급 코드",
+       to_char(salary, 'FM9,999,999') AS "기존 급여",
+       to_char(
+           decode(job_code, 'J7', salary * 1.1, 'J6', salary * 1.15, 'J5', salary * 1.2, salary * 1.05),
+           'FM9,999,999'
+       ) AS "인상된 급여"
+FROM employee
+ORDER BY job_code DESC;
 
 
 
