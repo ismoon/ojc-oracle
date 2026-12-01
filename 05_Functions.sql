@@ -69,8 +69,119 @@ SELECT emp_name AS "직원명",
        SUBSTR(email, 1, INSTR(email, '@') - 1) AS "아이디"
 FROM employee;       
 
+-- 6. LPAD, RPAD
+SELECT LPAD('HELLO', 10);
+SELECT LPAD('HELLO', 10, 'A');
+
+SELECT RPAD('HELLO', 10);
+SELECT RPAD('HELLO', 10, '*');
+
+-- 991212-2******를 출력
+SELECT RPAD('991212-2',14, '*');
+
+SELECT RPAD(LPAD(emp_name, 2), 4, '*'), 
+       RPAD(LPAD(emp_no, 8), 14, '*')
+FROM employee;
+
+-- employee 테이블에서 주민번호 첫 번째 자리부터 성별코드까지를 추출한 결과값에 오른쪽에 * 문자를 채워서 14글자를 반환
+SELECT RPAD(SUBSTR(emp_name, 1, 1), 4, '*') AS "직원명", 
+       RPAD(SUBSTR(emp_no, 1, 8), 14, '*') AS "주민번호"
+FROM employee;
+
+-- 7. LTRIM, RTRIM
+SELECT LTRIM('    ORACLE');
+SELECT LTRIM('    ORACLE', ' ');
+SELECT LTRIM('000123456', '0');
+SELECT LTRIM('123123ORACLE123', '123');
+SELECT LTRIM('123123ORACLE', '213');
+
+SELECT RTRIM('ORACLE    ');
+SELECT RTRIM('O R A C L E    ');
+SELECT RTRIM('ORACLE0000', '0');
+
+-- 숫자 처리 함수
+-- 1. ROUND
+SELECT ROUND(123.456);
+SELECT ROUND(123.456, 0);
+SELECT ROUND(123.456, 1);
+SELECT ROUND(123.456, 2);
+SELECT ROUND(123.456, 4);
+SELECT ROUND(123.456, -1);
+SELECT ROUND(123.456, -2);
+SELECT ROUND(123.456, -3);
+SELECT ROUND(723.456, -3);
+
+-- 2. TRUNC
+SELECT TRUNC(123.456);
+SELECT TRUNC(456.789);
+SELECT TRUNC(456.789, 0);
+SELECT TRUNC(456.789, 1);
+SELECT TRUNC(456.789, -1);
+
+-- 3. MOD
+SELECT MOD(10, 3);
+SELECT MOD(10, -3);
+SELECT MOD(10.9, 3);
+SELECT MOD(-10.9, 3);
+
+-- 4. CEIL, FLOOR
+SELECT CEIL(123.456);
+-- SELECT CEIL(123.456, 2); -- 에러 발생
+
+SELECT FLOOR(456.789);
+-- SELECT FLOOR(456.789, 2); -- 에러 발생
+
+-- 날짜 처리 함수
+-- 1. SYSDATE
+SELECT SYSDATE;
+
+-- 날짜 포맷 변경
+ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH:MI:SS';
+ALTER SESSION SET NLS_DATE_FORMAT = 'RR/MM/DD';
+
+-- 2. MONTHS_BETWEEN
+-- employee 테이블에서 직원명, 입사일, 근무 개월 수 조회
+SELECT emp_name AS "직원명",
+       hire_date AS "입사일",
+       FLOOR(MONTHS_BETWEEN(SYSDATE, hire_date)) AS "근무 개월 수"
+FROM employee;
+
+-- 3. ADD_MONTHS
+-- employee 테이블에서 직원명, 입사일, 입사 후 3개월이 된 날짜를 조회
+SELECT emp_name AS "직원명",
+       hire_date AS "입사일",
+       ADD_MONTHS(hire_date, 3) AS "인턴 종료일"
+FROM employee;
+
+-- 4. LAST_DAY
+SELECT LAST_DAY(SYSDATE);
+SELECT LAST_DAY('20260808');
+SELECT LAST_DAY('26/02/08');
+SELECT LAST_DAY('28/02/08');
+
+-- 5. NEXT_DAY
+SELECT SYSDATE, NEXT_DAY(SYSDATE, '월요일');
+SELECT SYSDATE, NEXT_DAY(SYSDATE, '월');
+SELECT SYSDATE, NEXT_DAY(SYSDATE, 2); -- 1: 일요일, 2: 월요일, ..., 7: 토요일
+SELECT SYSDATE, NEXT_DAY(SYSDATE, 'MONDAY');
+SELECT SYSDATE, NEXT_DAY(SYSDATE, 'MON');
+
+-- 언어 변경
+ALTER SESSION SET NLS_LANGUAGE = AMERICAN;
+ALTER SESSION SET NLS_LANGUAGE = KOREAN;
 
 
+-- 6. ROUND, TRUNC
+ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS';
 
+SELECT SYSDATE,
+       ROUND(SYSDATE),
+       TRUNC(SYSDATE);
 
+SELECT SYSDATE,
+       ROUND(SYSDATE, 'dd'),
+       ROUND(SYSDATE, 'mm'),
+       ROUND(SYSDATE, 'yy');
+
+ALTER SESSION SET NLS_DATE_FORMAT = 'RR/MM/DD';
 
