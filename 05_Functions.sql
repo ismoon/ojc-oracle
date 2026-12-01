@@ -293,9 +293,28 @@ SELECT emp_name AS "직원명",
 FROM employee
 ORDER BY job_code DESC;
 
+-- 4. CASE
+-- employee 테이블에서 사번, 직원명, 주민번호, 성별(남자, 여자) 조회
+SELECT emp_id AS "사번",
+       emp_name AS "직원명",
+       emp_no AS "주민번호",
+       CASE WHEN substr(emp_no, 8, 1) = '1' THEN '남자'
+            WHEN substr(emp_no, 8, 1) = '2' THEN '여자'
+            ELSE '잘못된 주민번호 입니다.'
+       END AS "성별"
+FROM employee;
 
-
-
-
-
-
+-- employee 테이블에서 직원명, 급여, 급여 등급(1 ~ 4) 조회
+-- salary 값이 500만원 초과일 경우 1등급
+-- salary 값이 500만원 이하 350만원 초과일 경우 2등급
+-- salary 값이 350만원 이하 200만원 초과일 경우 3등급
+-- 그 외의 경우 4등급
+SELECT emp_name AS "직원명",
+       to_char(salary, 'FM9,999,999') AS "급여",
+       CASE WHEN salary > 5000000 THEN '1등급'
+            WHEN salary > 3500000 THEN '2등급'
+            WHEN salary > 2000000 THEN '3등급'
+            ELSE '4등급'
+       END AS "급여 등급"
+FROM EMPLOYEE
+ORDER BY salary DESC;
