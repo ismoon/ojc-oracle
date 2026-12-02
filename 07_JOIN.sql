@@ -157,8 +157,46 @@ SELECT e.emp_name,
 FROM employee e, department d
 WHERE e.dept_code(+) = d.dept_id(+);
 
+-- SELF JOIN
+-- employee 테이블을 SELF JOIN하여 사번, 사원 이름, 부서 코드, 사수 사번, 사수 이름 조회
+SELECT e.emp_id AS "사번", 
+       e.emp_name AS "사원 이름",
+       e.dept_code AS "부서 코드",
+       e.manager_id AS "사수 사번",
+       m.emp_name AS "사수 이름"
+FROM employee e, employee m
+WHERE e.manager_id = m.emp_id(+)
+ORDER BY e.emp_id;
 
+SELECT e.emp_id AS "사번", 
+       e.emp_name AS "사원 이름",
+       e.dept_code AS "부서 코드",
+       e.manager_id AS "사수 사번",
+       m.emp_name AS "사수 이름"
+FROM employee e
+LEFT OUTER JOIN employee m ON (e.manager_id = m.emp_id)
+ORDER BY e.emp_id;
 
+-- employee, department, location 테이블을 다중 JOIN하여 사번, 직원명, 부서명, 지역명을 조회
+SELECT e.emp_id,
+       e.emp_name,
+       d.dept_title,
+       l.local_name
+FROM employee e, location l, department d
+WHERE e.dept_code = d.dept_id(+)
+  AND d.location_id = l.local_code(+);
 
+SELECT e.emp_id,
+       e.emp_name,
+       d.dept_title,
+       l.local_name
+FROM employee e
+LEFT OUTER JOIN department d ON (e.dept_code = d.dept_id)
+LEFT OUTER JOIN location l ON (d.location_id = l.local_code);
 
+-- 실습 문제
+-- 1. 보너스를 받는 직원들의 직원명, 보너스, 연봉, 부서명, 근무지역을 조회하세요.
 
+-- 2. 70년대생 이면서 여자이고, 성이 전 씨인 직원들의 직원명, 주민번호, 부서명, 직급명을 조회하세요.
+
+-- 3. 각 부서별 평균 급여를 조회하여 부서명, 평균 급여(정수 처리)를 조회하세요.
