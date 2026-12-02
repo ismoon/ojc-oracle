@@ -78,7 +78,84 @@ FROM employee e
 JOIN department d ON(e.dept_code = d.dept_id)
 WHERE e.bonus IS NOT NULL;
 
+-- CROSS JOIN
+SELECT emp_name, 
+       dept_title
+FROM employee, department;
 
+SELECT emp_name, 
+       dept_title
+FROM employee
+CROSS JOIN department;
+
+-- NON EQUAL JOIN
+-- employee 테이블과 sal_grade 테이블을 비동가 조인하여 직원명, 급여, 급여 등급 조회
+SELECT e.emp_name, 
+       e.salary,
+       s.sal_level
+FROM employee e, sal_grade s
+WHERE e.salary BETWEEN s.min_sal AND s.max_sal;
+
+SELECT e.emp_name, 
+       e.salary,
+       s.sal_level
+FROM employee e
+INNER JOIN sal_grade s ON (e.salary BETWEEN s.min_sal AND s.max_sal);
+
+-- OUTER JOIN
+-- employee 테이블과 department 테이블을 조인해서 사원들의 사원명, 부서명, 급여, 연봉 조회
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e, department d
+WHERE e.dept_code = d.dept_id;
+
+-- 1) LEFT OUTER JOIN
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e, department d
+WHERE e.dept_code = d.dept_id(+);
+
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e 
+LEFT OUTER JOIN department d ON (e.dept_code = d.dept_id);
+
+-- 2) RIGHT OUTER JOIN
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e, department d
+WHERE e.dept_code(+) = d.dept_id;
+
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e 
+RIGHT OUTER JOIN department d ON (e.dept_code = d.dept_id);
+
+-- FULL OUTER JOIN
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e 
+FULL OUTER JOIN department d ON (e.dept_code = d.dept_id);
+
+-- 에러 발생 (오라클에서는 FULL OUTER JOIN을 지원하지 않는다.)
+SELECT e.emp_name,
+       d.dept_title,
+       e.salary,
+       e.salary * 12
+FROM employee e, department d
+WHERE e.dept_code(+) = d.dept_id(+);
 
 
 
