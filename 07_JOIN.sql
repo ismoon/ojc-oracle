@@ -196,7 +196,31 @@ LEFT OUTER JOIN location l ON (d.location_id = l.local_code);
 
 -- 실습 문제
 -- 1. 보너스를 받는 직원들의 직원명, 보너스, 연봉, 부서명, 근무지역을 조회하세요.
+SELECT e.emp_name AS "직원명",
+       nvl(e.bonus, 0) AS "보너스",
+       to_char(e.salary * 12, '99,999,999') AS "연봉",
+       d.dept_title AS "부서명",
+       l.local_name AS "근무지역"
+FROM employee e
+LEFT OUTER JOIN department d ON (e.dept_code = d.dept_id)
+LEFT OUTER JOIN location l ON (d.location_id = l.local_code);
 
 -- 2. 70년대생 이면서 여자이고, 성이 전 씨인 직원들의 직원명, 주민번호, 부서명, 직급명을 조회하세요.
-
+SELECT e.emp_name AS "직원명",
+       e.emp_no AS "주민번호",
+       d.dept_title AS "부서명",
+       j.job_name AS "직급명"
+FROM employee e
+INNER JOIN department d ON (e.dept_code = d.dept_id)
+INNER JOIN job j ON (e.job_code = j.job_code)
+WHERE e.emp_no LIKE '7%'
+  AND substr(e.emp_no, 8, 1) = '2'
+  AND e.emp_name LIKE '전%';
+  
 -- 3. 각 부서별 평균 급여를 조회하여 부서명, 평균 급여(정수 처리)를 조회하세요.
+SELECT nvl(d.dept_title, '부서없음') AS "부서명", 
+       to_char(floor(avg(nvl(salary, 0))), '99,999,999') AS "급여평균"
+FROM employee e
+LEFT OUTER JOIN department d ON (e.dept_code = d.dept_id)
+GROUP BY d.dept_title
+ORDER BY d.dept_title;
