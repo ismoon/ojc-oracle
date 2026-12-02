@@ -88,17 +88,35 @@ ORDER BY dept_code, job_code;
 
 -- HAVING
 -- employee 테이블에서 부서별로 급여가 300만원 이상인 직원의 평균 급여를 조회
-SELECT dept_code, salary
+SELECT dept_code, avg(salary)
 FROM employee
 WHERE salary >= 3000000
+GROUP BY dept_code
 ORDER BY dept_code;
 
 -- employee 테이블에서 부서별 평균 급여가 300만원 이상인 부서의 부서 코드, 평균 급여를 조회
+SELECT dept_code, floor(avg(salary))
+FROM employee
+-- WHERE avg(salary) >= 3000000 -- 에러 발생
+GROUP BY dept_code
+HAVING avg(salary) >= 3000000
+ORDER BY dept_code;
 
+-- employee 테이블에서 직급별 총 급여의 합이 10,000,000 이상인 직급만 조회
+SELECT job_code, 
+       sum(salary)
+FROM employee
+GROUP BY job_code
+HAVING sum(salary) >= 10000000
+ORDER BY job_code;
 
-
-
-
+-- employee 테이블에서 부서별 보너스를 받는 사원이 없는 부서만 조회
+SELECT dept_code,
+       count(bonus)
+FROM employee
+GROUP BY dept_code
+HAVING count(bonus) = 0
+ORDER BY dept_code;
 
 /*
     <실행 순서>
@@ -109,10 +127,3 @@ ORDER BY dept_code;
        4: HAVING      그룹 함수식에 대한 조건식
        6: ORDER BY    컬럼명|별칭|컬럼순번 [ASC|DESC] [NULLS FIRST|NULLS LAST]
 */
-
-
-
-
-
-
-
