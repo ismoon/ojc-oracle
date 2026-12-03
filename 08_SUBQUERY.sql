@@ -137,7 +137,7 @@ ORDER BY job_code;
 SELECT emp_id, emp_name, nvl(dept_code, '부서없음'), salary
 FROM employee
 WHERE (nvl(dept_code, '부서없음'), salary) IN(
-    SELECT nvl(dept_code, '부서없음'), MIN(salary)
+    SELECT nvl(dept_code, '부서없음'), min(salary)
     FROM employee
     GROUP BY dept_code
 )
