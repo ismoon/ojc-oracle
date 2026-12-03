@@ -226,11 +226,35 @@ GROUP BY d.dept_title
 ORDER BY d.dept_title;
 
 -- 4. 이름에 '형'자가 들어있는 직원들의 사번, 직원명, 직급명을 조회하시오.
+SELECT e.emp_id AS "사번",
+       e.emp_name AS "직원명",
+       j.job_name AS "직급명"
+FROM employee e
+INNER JOIN job j ON(e.job_code = j.job_code)
+WHERE e.emp_name LIKE '%형%';
 
 -- 5. 보너스를 받지 않는 직원들 중 직급 코드가 J4 또는 J7인 직원들의 직원명, 직급명, 급여를 조회하시오.
+SELECT e.emp_name AS "직원명", 
+       j.job_name AS "직급명", 
+       e.salary AS "급여"
+FROM employee e
+INNER JOIN job j ON(e.job_code = j.job_code)
+WHERE e.bonus IS NULL AND e.job_code IN ('J4', 'J7');
 
 -- 6. 사번, 직원명, 직급명, 급여 등급, 구분을 조회
 --    이때 구분에 해당하는 값은 아래와 같이 조회 되도록 하시오.
 --    급여 등급이 S1, S2인 경우 '고급'
 --    급여 등급이 S3, S4인 경우 '중급'
 --    급여 등급이 S5, S6인 경우 '초급'
+SELECT e.emp_id AS "사번", 
+       e.emp_name AS "직원명", 
+       j.job_name AS "직급명",
+       s.sal_level AS "급여 등급",
+       CASE 
+            WHEN s.sal_level IN ('S1', 'S2') THEN '고급' 
+            WHEN s.sal_level IN ('S3', 'S4') THEN '중급'
+            WHEN s.sal_level IN ('S5', 'S6') THEN '초급'
+       END AS "구분"
+FROM employee e
+INNER JOIN job j ON (e.job_code = j.job_code)
+INNER JOIN sal_grade s ON(e.salary BETWEEN s.min_sal AND s.max_sal);
