@@ -148,19 +148,43 @@ UPDATE emp_salary
 SET salary = 7000000, bonus = 0.1
 WHERE emp_name = '선동일';
 
--- 모든 사원의 급여를 기존 급여에서 10프로 인상한 금액으로 변경
+-- 모든 사원의 급여를 기존 급여에서 10프로 인상한 금액(salary * 1.1)으로 변경
+UPDATE emp_salary
+SET salary = salary * 1.1;
 
-ROLLBACK;
-COMMIT;
+-- emp_salary 테이블에서 방명수 사원의 급여와 보너스를 유재식 사원과 동일하게 변경
+SELECT salary, bonus
+FROM employee
+WHERE emp_name = '유재식';
+
+UPDATE emp_salary
+SET (salary, bonus) = (
+    SELECT salary, bonus
+    FROM employee
+    WHERE emp_name = '유재식'
+)
+WHERE emp_name = '방명수';
+
+-- DELETE
+-- emp_salary 테이블에서 사번이 200인 사원의 데이터를 지우기
+-- SELECT *
+DELETE
+FROM emp_salary
+WHERE emp_id = '200';
+
+-- emp_salary 테이블에서 dept_code가 D5인 직원들을 삭제
+-- SELECT *
+DELETE
+FROM emp_salary
+WHERE dept_code = 'D5';
+
+ROLLBACK; -- 모든 작업들을 취소하겠다고 확정하는 구문이다.
+COMMIT; -- 모든 작업들을 정상적으로 처리하겠다고 확정하는 구문이다.
+
+-- DDL 구문을 실항하면 임시 저장된 변경사항들이 DB에 반영된다.
+CREATE TABLE test(
+    tid NUMBER
+);
 
 SELECT * FROM dept_copy;
 SELECT * FROM emp_salary;
-
-
-
-
-
-
-
-
-
