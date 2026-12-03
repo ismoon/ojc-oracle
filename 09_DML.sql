@@ -68,6 +68,7 @@ SELECT * FROM emp_test;
 DROP TABLE emp_test;
 
 -- 2. INSERT ALL
+-- 표현법 1)
 -- 테스트할 테이블 만들기
 CREATE TABLE emp_dept
 AS SELECT emp_id, emp_name, dept_code, hire_date
@@ -78,9 +79,6 @@ CREATE TABLE emp_manager
 AS SELECT emp_id, emp_name, manager_id
    FROM employee
    WHERE 1 = 0;
-   
-SELECT * FROM emp_dept;
-SELECT * FROM emp_manager;
 
 -- emp_dept 테이블에 부서 코드가 D1인 직원들의 사번, 직원명, 부서 코드, 입사일을 저장하고
 -- emp_manager 테이블에 부서 코드가 D1인 직원들의 사번, 직원명, 사수 사번을 저장한다.
@@ -94,6 +92,73 @@ INTO emp_manager VALUES (emp_id, emp_name, manager_id)
     SELECT emp_id, emp_name, dept_code, hire_date, manager_id
     FROM employee
     WHERE dept_code = 'D1';
+   
+SELECT * FROM emp_dept;
+SELECT * FROM emp_manager;
+
+DROP TABLE emp_dept;
+DROP TABLE emp_manager;
+
+-- 표현법 2)
+-- 테스트할 테이블 만들기
+CREATE TABLE emp_old
+AS SELECT emp_id, emp_name, salary, hire_date
+   FROM employee
+   WHERE 1 = 2; 
+
+CREATE TABLE emp_new
+AS SELECT emp_id, emp_name, salary, hire_date
+   FROM employee
+   WHERE 1 = 2; 
+
+-- employee 테이블의 입사일을 기준으로
+-- 2000/01/01 이전에 입사한 사원의 정보는 emp_old 테이블에 저장하고
+-- 2000/01/01 이후에 입사한 사원의 정보는 emp_new 테이블에 저장한다.
+INSERT ALL
+WHEN hire_date < '2000/01/01' THEN
+    INTO emp_old VALUES (emp_id, emp_name, salary, hire_date)
+WHEN hire_date >= '2000/01/01' THEN
+    INTO emp_new VALUES (emp_id, emp_name, salary, hire_date)
+SELECT emp_id, emp_name, salary, hire_date
+FROM employee;
+
+SELECT * FROM emp_old;
+SELECT * FROM emp_new;
+
+DROP TABLE emp_old;
+DROP TABLE emp_new;
+
+-- 3. UPDATE
+-- 테스트 진행할 테이블 생성
+CREATE TABLE dept_copy
+AS SELECT * 
+   FROM department;
+   
+CREATE TABLE emp_salary
+AS SELECT emp_id, emp_name, dept_code, salary, bonus
+   FROM employee;
+   
+-- dept_copy 테이블에서 dept_id가 D9인 부서명을 '미래전략기획팀'으로 수정
+UPDATE dept_copy
+SET dept_title = '미래전략기획팀'
+WHERE dept_id = 'D9';
+
+-- emp_salary 테이블에서 선동일 사장의 급여를 7000000원으로, 보너스 0.1로 변경
+UPDATE emp_salary
+SET salary = 7000000, bonus = 0.1
+WHERE emp_name = '선동일';
+
+-- 모든 사원의 급여를 기존 급여에서 10프로 인상한 금액으로 변경
+
+ROLLBACK;
+COMMIT;
+
+SELECT * FROM dept_copy;
+SELECT * FROM emp_salary;
+
+
+
+
 
 
 
