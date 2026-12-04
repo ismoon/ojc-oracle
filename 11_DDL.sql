@@ -113,6 +113,74 @@ INSERT INTO member VALUES (2, 'user1', '1234', '이몽룡', '26/12/03');
 INSERT INTO member VALUES (2, 'user1', '1234', '성춘향', '26/12/03');
 INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '26/12/03');
 
+-- 3) CHECK 제약 조건
+DROP TABLE member;
+
+CREATE TABLE member (
+    no NUMBER NOT NULL,
+    id VARCHAR2(20) NOT NULL,
+    password VARCHAR2(20) NOT NULL,
+    name VARCHAR2(15) NOT NULL,
+    gender CHAR(3),
+    age NUMBER,
+    enroll_date DATE DEFAULT sysdate,
+    UNIQUE(no),
+    UNIQUE(id)
+);
+
+-- 성별, 나이에 유효한 값이 아닌 값들도 INSERT 된다.
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, DEFAULT);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
+INSERT INTO member VALUES (3, 'user3', '1234', '홍길동', '강', 30, DEFAULT);
+INSERT INTO member VALUES (4, 'user4', '1234', '이몽룡', '남', -20, DEFAULT);
+
+DROP TABLE member;
+
+CREATE TABLE member (
+    no NUMBER NOT NULL,
+    id VARCHAR2(20) NOT NULL,
+    password VARCHAR2(20) NOT NULL,
+    name VARCHAR2(15) NOT NULL,
+    gender CHAR(3) CHECK(gender IN ('남', '여')),
+    age NUMBER,
+    enroll_date DATE DEFAULT sysdate,
+    UNIQUE(no),
+    UNIQUE(id),
+    CHECK(age BETWEEN 0 AND 120)
+);
+
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, DEFAULT);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
+INSERT INTO member VALUES (3, 'user3', '1234', '홍길동', '강', 30, DEFAULT);
+INSERT INTO member VALUES (4, 'user4', '1234', '이몽룡', '남', -20, DEFAULT);
+
+UPDATE member
+-- SET gender = '강'
+SET age = -100
+WHERE no = 1;
+
+-- 4) PRIMARY KEY 제약조건
+DROP TABLE member;
+
+CREATE TABLE member (
+    -- no NUMBER PRIMARY KEY,
+    no NUMBER,
+    id VARCHAR2(20) NOT NULL,
+    password VARCHAR2(20) NOT NULL,
+    name VARCHAR2(15) NOT NULL,
+    gender CHAR(3) CHECK(gender IN ('남', '여')),
+    age NUMBER,
+    enroll_date DATE DEFAULT sysdate,
+    PRIMARY KEY(no),
+    UNIQUE(id),
+    CHECK(age BETWEEN 0 AND 120)
+);
+
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, DEFAULT);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
+INSERT INTO member VALUES (2, 'user3', '1234', '이몽룡', '남', 20, DEFAULT);
+INSERT INTO member VALUES (NULL, 'user3', '1234', '이몽룡', '남', 20, DEFAULT);
+
 SELECT * FROM member;
 
 -- 제약 조건 확인
