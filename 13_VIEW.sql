@@ -1,0 +1,78 @@
+-- VIEW
+-- 1. VIEW 생성
+CREATE OR REPLACE VIEW V_EMPLOYEE
+AS SELECT E.EMP_ID, 
+          E.EMP_NAME, 
+          D.DEPT_TITLE, 
+          E.SALARY, 
+          N.NATIONAL_NAME
+   FROM EMPLOYEE E
+   INNER JOIN DEPARTMENT D ON (E.DEPT_CODE = D.DEPT_ID)
+   INNER JOIN LOCATION L ON (D.LOCATION_ID = L.LOCAL_CODE)
+   INNER JOIN NATIONAL N ON (L.NATIONAL_CODE = N.NATIONAL_CODE);
+
+-- 뷰는 가상의 테이블로 실제 데이터가 담겨있는 것은 아니다.
+SELECT * FROM V_EMPLOYEE;
+
+-- '한국'에서 근무하는 사원들의 정보를 조회
+SELECT * 
+FROM V_EMPLOYEE
+WHERE national_name = '한국';
+
+-- 뷰 컬럼에 별칭 부여
+CREATE VIEW V_EMP_01
+AS SELECT EMP_ID,
+          EMP_NAME,
+          DECODE(SUBSTR(EMP_NO, 8, 1), '1', '남', '2', '여') AS "성별",
+          EXTRACT(YEAR FROM SYSDATE) - EXTRACT(YEAR FROM HIRE_DATE) AS "근무년수"
+   FROM EMPLOYEE;
+   
+CREATE OR REPLACE VIEW V_EMP_01("사번", "직원명", "성별", "근무년수") -- 모든 컬럼에 별칭을 부여해야 한다.
+AS SELECT EMP_ID,
+          EMP_NAME,
+          DECODE(SUBSTR(EMP_NO, 8, 1), '1', '남', '2', '여'),
+          EXTRACT(YEAR FROM SYSDATE) - EXTRACT(YEAR FROM HIRE_DATE)
+   FROM EMPLOYEE;
+   
+SELECT * FROM V_EMP_01;
+
+-- 인라인 뷰
+-- 부서별 평균 급여가 높은 3개의 부서의 부서 코드, 평균 급여 조회
+SELECT ROWNUM AS "순위", 
+       "부서 코드", 
+       ROUND("평균 급여")
+FROM (
+    SELECT NVL(DEPT_CODE, '부서 없음') AS "부서 코드",
+           AVG(NVL(SALARY, 0)) AS "평균 급여"
+    FROM EMPLOYEE
+    GROUP BY DEPT_CODE
+    ORDER BY "평균 급여" DESC
+)
+WHERE ROWNUM <= 3;
+
+-- WITH READ ONLY 옵션
+CREATE OR REPLACE VIEW V_DEPT_01
+AS SELECT *
+   FROM DEPARTMENT
+WITH READ ONLY;
+
+-- INSERT
+INSERT INTO V_DEPT_01 VALUES('D0', '해외영업 4부', 'L5');
+
+-- UPDATE
+UPDATE V_DEPT_01
+SET LOCATION_ID = 'L2'
+WHERE DEPT_TITLE = '해외영업1부';
+
+-- DELETE
+DELETE 
+FROM V_DEPT_01
+WHERE DEPT_ID = 'D0';
+
+-- SELECT
+SELECT * FROM V_DEPT_01;
+
+-- 뷰의 삭제
+DROP VIEW V_EMPLOYEE;
+DROP VIEW V_EMP_01;
+DROP VIEW V_DEPT_01;
