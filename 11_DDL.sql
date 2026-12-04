@@ -351,8 +351,10 @@ CREATE TABLE member_grade (
 );
 
 -- grade_code 컬럼에 PK 제약조건 추가
+ALTER TABLE member_grade ADD CONSTRAINT member_grade_grade_code_pk PRIMARY KEY(grade_code);
 
 -- grade_name NOT NULL  제약조건 추가
+ALTER TABLE member_grade MODIFY grade_name CONSTRAINT member_grade_name_nn NOT NULL;
 
 INSERT INTO member_grade VALUES(10, '일반회원');
 INSERT INTO member_grade VALUES(20, '우수회원');
@@ -371,14 +373,22 @@ CREATE TABLE member (
 );
 
 -- no 컬럼에 PK 제약조건 추가
+ALTER TABLE member ADD CONSTRAINT member_no_pk PRIMARY KEY(no);
 
 -- id 컬럼에 UNIQUE, NOT NULL 제약조건 추가
+ALTER TABLE member ADD CONSTRAINT member_id_uq UNIQUE(id);
+ALTER TABLE member MODIFY id CONSTRAINT member_id_nn NOT NULL;
 
 -- password, name 컬럼에 NOT NULL 제약조건 추가
+ALTER TABLE member MODIFY password CONSTRAINT member_password_nn NOT NULL;
+ALTER TABLE member MODIFY name CONSTRAINT member_name_nn NOT NULL;
 
 -- gender, age 컬럼에 CHECK 제약조건 추가
+ALTER TABLE member ADD CONSTRAINT member_gender_ck CHECK(gender IN('남', '여'));
+ALTER TABLE member ADD CONSTRAINT member_age_ck CHECK(age > 0);
 
 -- grade_id 컬럼에 FK 제약조건 추가
+ALTER TABLE member ADD CONSTRAINT member_grade_id_fk FOREIGN KEY(grade_id) REFERENCES member_grade;
 
 INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, 10, default);
 INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, 20, default);
