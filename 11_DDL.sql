@@ -77,12 +77,12 @@ INSERT INTO member VALUES (2, 'user1', '1234', '이몽룡', '26/12/03');
 DROP TABLE member;
 
 CREATE TABLE member (
-    no NUMBER CONSTRAINT NN_MEMBER_NO NOT NULL,
+    no NUMBER CONSTRAINT nn_member_no NOT NULL,
     id VARCHAR2(20) NOT NULL,
     password VARCHAR2(20) NOT NULL,
     name VARCHAR2(15) NOT NULL,
     enroll_date DATE DEFAULT sysdate,
-    CONSTRAINT UQ_MEMBER_NO UNIQUE(no),
+    CONSTRAINT uq_member_no UNIQUE(no),
     UNIQUE(id)
 );
 
@@ -129,10 +129,10 @@ CREATE TABLE member (
 );
 
 -- 성별, 나이에 유효한 값이 아닌 값들도 INSERT 된다.
-INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, DEFAULT);
-INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
-INSERT INTO member VALUES (3, 'user3', '1234', '홍길동', '강', 30, DEFAULT);
-INSERT INTO member VALUES (4, 'user4', '1234', '이몽룡', '남', -20, DEFAULT);
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, default);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, default);
+INSERT INTO member VALUES (3, 'user3', '1234', '홍길동', '강', 30, default);
+INSERT INTO member VALUES (4, 'user4', '1234', '이몽룡', '남', -20, default);
 
 DROP TABLE member;
 
@@ -149,10 +149,10 @@ CREATE TABLE member (
     CHECK(age BETWEEN 0 AND 120)
 );
 
-INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, DEFAULT);
-INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
-INSERT INTO member VALUES (3, 'user3', '1234', '홍길동', '강', 30, DEFAULT);
-INSERT INTO member VALUES (4, 'user4', '1234', '이몽룡', '남', -20, DEFAULT);
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, default);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, default);
+INSERT INTO member VALUES (3, 'user3', '1234', '홍길동', '강', 30, default);
+INSERT INTO member VALUES (4, 'user4', '1234', '이몽룡', '남', -20, default);
 
 UPDATE member
 -- SET gender = '강'
@@ -176,10 +176,10 @@ CREATE TABLE member (
     CHECK(age BETWEEN 0 AND 120)
 );
 
-INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, DEFAULT);
-INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
-INSERT INTO member VALUES (2, 'user3', '1234', '이몽룡', '남', 20, DEFAULT);
-INSERT INTO member VALUES (NULL, 'user3', '1234', '이몽룡', '남', 20, DEFAULT);
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, default);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, default);
+INSERT INTO member VALUES (2, 'user3', '1234', '이몽룡', '남', 20, default);
+INSERT INTO member VALUES (NULL, 'user3', '1234', '이몽룡', '남', 20, default);
 
 -- 5) FOREIGN KEY 제약 조건
 -- 회원 등급에 대한 데이터를 저장하는 테이블 (부모 테이블)
@@ -211,10 +211,10 @@ CREATE TABLE member (
     FOREIGN KEY(grade_id) REFERENCES member_grade /* (grade_code) */
 );
 
-INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, 10, DEFAULT);
-INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, 20, DEFAULT);
-INSERT INTO member VALUES (3, 'user3', '1234', '이몽룡', '남', 20, NULL, DEFAULT);
-INSERT INTO member VALUES (4, 'user4', '1234', '홍길동', '남', 30, 50, DEFAULT);
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, 10, default);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, 20, default);
+INSERT INTO member VALUES (3, 'user3', '1234', '이몽룡', '남', 20, NULL, default);
+INSERT INTO member VALUES (4, 'user4', '1234', '홍길동', '남', 30, 50, default);
 
 -- member 테이블과 member_grade 테이블을 조인하여 id, name, grade_name 조회
 SELECT m.id,
@@ -269,7 +269,7 @@ ALTER TABLE dept_copy MODIFY lname NUMBER; -- 에러 발생
 
 -- dept_copy 테이블에서 lname 컬럼의 기본값을 미국으로 변경
 ALTER TABLE dept_copy MODIFY lname DEFAULT '미국';
-ALTER TABLE dept_copy MODIFY lname DEFAULT NULL; -- DEFAULT 삭제
+ALTER TABLE dept_copy MODIFY lname default NULL; -- DEFAULT 삭제
 
 -- dept_copy 테이블에서 모든 컬럼 삭제
 ALTER TABLE dept_copy DROP COLUMN dept_id;
@@ -284,13 +284,102 @@ ALTER TABLE dept_copy RENAME COLUMN lname TO location_name;
 
 SELECT * FROM dept_copy;
 
+-- 2) 제약조건 추가, 삭제, 이름 변경
+-- 실습에 사용할 테이블 생성
 DROP TABLE dept_copy;
 
+CREATE TABLE dept_copy
+AS SELECT *
+   FROM department;
+   
+-- dept_copy 테이블의 dept_id 컬럼에 PK 제약조건 추가
+ALTER TABLE dept_copy ADD PRIMARY KEY(dept_id);
+ALTER TABLE dept_copy ADD CONSTRAINT pk_dept_copy PRIMARY KEY(dept_id);
 
+-- dept_copy 테이블의 dept_title 컬럼에 UNIQUE, NOT NULL 제약조건 추가
+ALTER TABLE dept_copy ADD UNIQUE(dept_title);
+ALTER TABLE dept_copy ADD CONSTRAINT uq_dept_title UNIQUE(dept_title);
 
+ALTER TABLE dept_copy MODIFY dept_title NOT NULL;
+ALTER TABLE dept_copy MODIFY dept_title CONSTRAINT nn_dept_title NOT NULL;
 
+-- employee 테이블에 dept_code, job_code 컬럼에 FOREIGN KEY 제약조건을 추가
+ALTER TABLE employee
+ADD FOREIGN KEY(dept_code) REFERENCES department(dept_id)
+ADD CONSTRAINT fk_job_code FOREIGN KEY(job_code) REFERENCES job(job_code);
 
+-- dept_copy 테이블의 PK 제약조건 삭제
+ALTER TABLE dept_copy DROP CONSTRAINT pk_dept_copy;
 
+-- dept_copy 테이블의 dept_title 컬럼에 UNIQUE, NOT NULL 제약조건 삭제
+ALTER TABLE dept_copy DROP CONSTRAINT sys_c008933;
+ALTER TABLE dept_copy MODIFY dept_title null;
 
+-- dept_copy 테이블에 SYS_C008931 제약조건명을 NN_LOCATION_ID로 변경
+ALTER TABLE dept_copy RENAME CONSTRAINT sys_c008931 TO nn_location_id;
 
+-- 4. 테이블 이름 변경
+-- dept_copy 테이블의 이름을 dept_test로 변경
+ALTER TABLE dept_copy RENAME TO dept_test;
 
+-- dept_test 테이블의 이름을 department_copy
+RENAME dept_test TO department_copy;
+
+-- 5. 테이블 삭제
+-- department_copy 테이블 삭제
+DROP TABLE department_copy;
+
+-- member_grade 테이블 삭제
+-- 참조되고 있는 부모 테이블은 삭제가 되지 않는다.
+DROP TABLE member_grade;
+
+-- 1) 자식 테이블 먼저 삭제한 후 부모 테이블을 삭제한다.
+DROP TABLE member;
+DROP TABLE member_grade;
+
+-- 2) CASCADE CONSTRAINTS 옵션을 지정하는 방법
+DROP TABLE member_grade CASCADE CONSTRAINTS;
+
+-- member 테이블 삭제
+DROP TABLE member;
+
+-- 실습 문제
+-- 1. member_grade 테이블을 생성한 후 제약조건을 추가
+CREATE TABLE member_grade (
+    grade_code NUMBER,
+    grade_name VARCHAR2(30)
+);
+
+-- grade_code 컬럼에 PK 제약조건 추가
+
+-- grade_name NOT NULL  제약조건 추가
+
+INSERT INTO member_grade VALUES(10, '일반회원');
+INSERT INTO member_grade VALUES(20, '우수회원');
+INSERT INTO member_grade VALUES(30, '특별회원');
+
+-- 2. member 테이블을 생성한 후 제약조건을 추가
+CREATE TABLE member (
+    no NUMBER,
+    id VARCHAR2(20),
+    password VARCHAR2(20),
+    name VARCHAR2(15),
+    gender CHAR(3),
+    age NUMBER,
+    grade_id NUMBER,
+    enroll_date DATE DEFAULT sysdate
+);
+
+-- no 컬럼에 PK 제약조건 추가
+
+-- id 컬럼에 UNIQUE, NOT NULL 제약조건 추가
+
+-- password, name 컬럼에 NOT NULL 제약조건 추가
+
+-- gender, age 컬럼에 CHECK 제약조건 추가
+
+-- grade_id 컬럼에 FK 제약조건 추가
+
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, 10, default);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, 20, default);
+INSERT INTO member VALUES (3, 'user3', '1234', '이몽룡', '남', 20, NULL, default);
