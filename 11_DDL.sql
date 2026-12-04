@@ -181,6 +181,56 @@ INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, DEFAULT);
 INSERT INTO member VALUES (2, 'user3', '1234', '이몽룡', '남', 20, DEFAULT);
 INSERT INTO member VALUES (NULL, 'user3', '1234', '이몽룡', '남', 20, DEFAULT);
 
+-- 5) FOREIGN KEY 제약 조건
+-- 회원 등급에 대한 데이터를 저장하는 테이블 (부모 테이블)
+CREATE TABLE member_grade (
+    grade_code NUMBER PRIMARY KEY,
+    grade_name VARCHAR2(30) NOT NULL
+);
+
+INSERT INTO member_grade VALUES(10, '일반회원');
+INSERT INTO member_grade VALUES(20, '우수회원');
+INSERT INTO member_grade VALUES(30, '특별회원');
+
+DROP TABLE member;
+
+CREATE TABLE member (
+    no NUMBER,
+    id VARCHAR2(20) NOT NULL,
+    password VARCHAR2(20) NOT NULL,
+    name VARCHAR2(15) NOT NULL,
+    gender CHAR(3),
+    age NUMBER,
+    -- grade_id NUMBER REFERENCES member_grade (grade_code),
+    grade_id NUMBER,
+    enroll_date DATE DEFAULT sysdate,
+    PRIMARY KEY(no),
+    UNIQUE(id),
+    CHECK(gender IN ('남', '여')),
+    CHECK(age BETWEEN 0 AND 120),
+    FOREIGN KEY(grade_id) REFERENCES member_grade /* (grade_code) */
+);
+
+INSERT INTO member VALUES (1, 'user1', '1234', '임꺽정', '남', 25, 10, DEFAULT);
+INSERT INTO member VALUES (2, 'user2', '1234', '성춘향', '여', 20, 20, DEFAULT);
+INSERT INTO member VALUES (3, 'user3', '1234', '이몽룡', '남', 20, NULL, DEFAULT);
+INSERT INTO member VALUES (4, 'user4', '1234', '홍길동', '남', 30, 50, DEFAULT);
+
+-- member 테이블과 member_grade 테이블을 조인하여 id, name, grade_name 조회
+SELECT m.id,
+       m.name,
+       mg.grade_name
+FROM member m
+LEFT OUTER JOIN member_grade mg ON (m.grade_id = mg.grade_code);
+
+-- 자식 테이블의 행들 중에 10을 사용하고 있기 때문에 삭제할 수 없다.
+DELETE FROM member_grade WHERE grade_code = 10;
+
+-- 자식 테이블의 행들 중에 30을 사용하고 있는 행이 없기 때문에 삭제할 수 있다.
+DELETE FROM member_grade WHERE grade_code = 30;
+ROLLBACK;
+
+SELECT * FROM member_grade;
 SELECT * FROM member;
 
 -- 제약 조건 확인
