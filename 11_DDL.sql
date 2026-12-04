@@ -240,3 +240,57 @@ FROM user_constraints;
 SELECT *
 FROM user_cons_columns;
 
+-- 3. 테이블 수정
+-- 실습에 사용할 테이블 생성
+DROP TABLE dept_copy;
+
+CREATE TABLE dept_copy
+AS SELECT *
+   FROM department;
+
+-- 1) 컬럼 추가, 수정, 삭제, 이름 변경
+-- dept_copy 테이블에 cname 컬럼을 테이블 맨 뒤에 추가한다. 
+ALTER TABLE dept_copy ADD cname VARCHAR2(20);
+
+-- dept_copy 테이블에 lname 컬럼을 테이블 맨 뒤에 추가한다. (기본값: 대한민국)
+ALTER TABLE dept_copy ADD lname VARCHAR2(20) DEFAULT '대한민국';
+
+-- dept_copy 테이블에서 dept_id 컬럼의 데이터 타입을 CHAR(3)으로 변경
+ALTER TABLE dept_copy MODIFY dept_id CHAR(3);
+
+-- 변경하려는 자료형의 크기보다 이미 큰 값이 존재하면 에러 발생
+ALTER TABLE dept_copy MODIFY dept_id CHAR(2); -- 에러 발생
+
+-- dept_copy 테이블에서 cname 컬럼의 데이터 타입을 NUMBER로 변경
+ALTER TABLE dept_copy MODIFY cname NUMBER;
+
+-- dept_copy 테이블에서 lname 컬럼의 데이터 타입을 NUMBER로 변경
+ALTER TABLE dept_copy MODIFY lname NUMBER; -- 에러 발생
+
+-- dept_copy 테이블에서 lname 컬럼의 기본값을 미국으로 변경
+ALTER TABLE dept_copy MODIFY lname DEFAULT '미국';
+ALTER TABLE dept_copy MODIFY lname DEFAULT NULL; -- DEFAULT 삭제
+
+-- dept_copy 테이블에서 모든 컬럼 삭제
+ALTER TABLE dept_copy DROP COLUMN dept_id;
+ALTER TABLE dept_copy DROP COLUMN dept_title;
+ALTER TABLE dept_copy DROP COLUMN location_id;
+ALTER TABLE dept_copy DROP COLUMN cname;
+-- 테이블에 최소 한 개의 컬럼은 존재해야 한다.
+ALTER TABLE dept_copy DROP COLUMN lname;
+
+-- dept_copy 테이블에서 lname 컬럼명을 location_name으로 변경
+ALTER TABLE dept_copy RENAME COLUMN lname TO location_name;
+
+SELECT * FROM dept_copy;
+
+DROP TABLE dept_copy;
+
+
+
+
+
+
+
+
+
